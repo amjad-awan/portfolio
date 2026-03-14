@@ -1,7 +1,6 @@
 // Base configuration for AI API calls
 // Ensure your base URL is correctly defined in your env variables or config
 const AI_BASE_URL = 'https://portfolio-backend-rouge-ten.vercel.app/api/v1'
-
 /**
  * Modern AI Service to handle Gemini API interactions
  */

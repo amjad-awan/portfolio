@@ -7,7 +7,7 @@ import "react-toastify/dist/ReactToastify.css";
 import Layout from "../components/common/Layout/Layout";
 import { ToastContainer } from "react-toastify";
 import AuthProvider from "@/context/authContext";
-import WhatsappButton from "@/components/WhatsappButton/WhatsappButton";
+import FloatingChatButton from "@/components/WhatsappButton/WhatsappButton";
 // ... (all other imports remain same) ...
 
 const inter = Inter({ subsets: ["latin"] });
@@ -35,7 +35,7 @@ export default function RootLayout({
         <AuthProvider>
           <Layout>{children}</Layout>
         </AuthProvider>
-          <WhatsappButton/>
+          <FloatingChatButton/>
         <ToastContainer
           position="top-center"
           autoClose={5000}

@@ -12,7 +12,6 @@ const FormWrapper = () => {
     email: "",
     name: "",
   });
-  console.log("formData15", formData);
 
   const handleChange = (e: any) => {
     const { name, value } = e.target;

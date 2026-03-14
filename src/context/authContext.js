@@ -7,7 +7,6 @@ import { auth, provider } from '../../firebase';
 
 const AuthContext = createContext();
 
-console.log("auth",auth)
 
 
 const AuthProvider = ({ children }) => {

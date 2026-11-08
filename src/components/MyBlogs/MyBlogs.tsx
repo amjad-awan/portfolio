@@ -1,120 +1,140 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import AnimatedItem from "../common/AnimatedItem/AnimatedItem";
-import SectionsHead from "../SectionsHead/SectionsHead";
 import Link from "next/link";
-import { useRouter } from 'next/navigation'
-
 import { FaCircleUser } from "react-icons/fa6";
 import { FaComments } from "react-icons/fa";
+
+import AnimatedItem from "../common/AnimatedItem/AnimatedItem";
+import SectionsHead from "../SectionsHead/SectionsHead";
+import Loader from "../common/Loader/Loader";
 import styles from "./style.module.scss";
 import { getBlogs } from "@/services/blogs";
-import Loader from "../common/Loader/Loader";
 import { convertToPic } from "@/helpers/picture";
 import DateFormatter from "@/helpers/dateFormatter";
+
 interface BlogProps {
   _id: string;
   photoId: string;
   createdAt: string;
   title: string;
-  comments: Array<any>;
+  comments?: unknown[];
 }
-const MyBlogs = ({ button }: any) => {
-  const router= useRouter()
+
+interface MyBlogsProps {
+  button?: boolean;
+}
+
+const MyBlogs = ({ button }: MyBlogsProps) => {
   const [blogs, setBlogs] = useState<BlogProps[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const allBlogs = async () => {
-    try {
-      const res = await getBlogs();
-      if (res && res.data) {
-        setBlogs(res.data);
-      }
-    } catch (error) {
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
-    allBlogs();
+    const loadBlogs = async () => {
+      try {
+        const res = await getBlogs();
+        setBlogs(res?.data ?? []);
+      } catch (error) {
+        console.error(error);
+        setHasError(true);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadBlogs();
   }, []);
 
   return (
-    <div id="blogs" className="max-w-[1200px] mb-[200px] pt-[100px] px-[20px] lg:px-[0px] mx-auto ">
-      <div className="flex gap-[40px] flex-col md:flex-row items-end ">
+    <div
+      id="blogs"
+      className="mx-auto mb-[100px] max-w-[1200px] px-[20px] pt-[60px] md:mb-[200px] md:pt-[100px] lg:px-0"
+    >
+      {/* Header */}
+      <div className="flex flex-col items-start gap-[40px] md:flex-row md:items-end">
         <div className="max-w-[800px]">
           <SectionsHead
             lablePosition="left"
             lableText="MY BLOG"
             hPosition="left"
-            h="Unlocking the potential of your
-        personal brand"
+            h="Unlocking the potential of your personal brand"
           />
         </div>
-      
+
         {button && (
-           <button onClick={()=>router.push("/blogs")}
-            // type="button"
-            className="  md:ml-auto Button w-[200px] transition-all duration-300 hover:bg-[--black3] hover:text-[var(--color-white)] text-[14px] inline-flex  text-[var(--color-black)] px-[20px] font-[600] py-[15px]  bg-[var(--color-primary)]"
+          <Link
+            href="/blogs"
+            className="Button inline-flex w-[200px] justify-center bg-[var(--color-primary)] px-[20px] py-[15px] text-[14px] font-[600] text-[var(--color-black)] transition-all duration-300 hover:bg-[var(--black3)] hover:text-[var(--color-white)] md:ml-auto"
           >
             More Blog +
-          </button>
-         
+          </Link>
         )}
       </div>
 
+      {/* States */}
       {isLoading && (
         <div className="my-[80px]">
           <Loader />
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-y-[130px] gap-x-[20px]  md:grid-cols-2 lg:grid-cols-3 mt-[20px] md:mt-[40px] ">
-        {blogs.map((blog) => {
-          return (
-            <AnimatedItem
-              el="div"
-              cls={`${styles["__blog-card"]} w-[100%] h-[380px] md:mt-[5px] bg-[var(--body-color)]`}
-            >
-              <Link href={`blog/${blog._id}`} className="h-[300px] w-[100%]">
-                <>
-                  <div className="h-[100%] w-[100%] overflow-hidden">
-                    <img
-                      src={convertToPic(blog.photoId)}
-                      alt={blog.title}
-                      className="w-[100%] h-[100%] object-cover "
-                    />
-                  </div>
+      {!isLoading && hasError && (
+        <p className="my-[80px] text-center text-[var(--color-white)]">
+          Couldn&apos;t load blogs right now. Please try again later.
+        </p>
+      )}
 
-                  <div className="relative w-[90%] left-[50%] translate-x-[-50%]  z-[999] top-[-76px]  bg-[var(--bg-color)] p-[30px] ">
-                    <div className=" text-center absolute left-[50%] translate-x-[-50%] inline-block top-[-15px] text-[var(--color-white)] text-[16px] font-[500] bg-[var(--color-primary)] w-[200px] px-[17px] py-[13px] ">
-                      {/* 31 December,2022 */}
-                      {DateFormatter(blog?.createdAt)}
-                      {/* {blog.createdAt} */}
-                    </div>
+      {!isLoading && !hasError && blogs.length === 0 && (
+        <p className="my-[80px] text-center text-[var(--color-white)]">
+          No blog posts yet.
+        </p>
+      )}
 
-                    <ul className=" mt-[15px] mb-[10px] flex justify-between gap-[20px] ">
-                      <li className="flex text-[.9rem] font-primary text-[var(--color-white)] items-center gap-[10px] ">
-                        <FaCircleUser className="text-[var(--color-primary)]" />
-                        By admin
-                      </li>
-                      <li className="flex text-[.9rem] font-primary text-[var(--color-white)] items-center gap-[10px] ">
-                        <FaComments className="text-[var(--color-primary)]" />
-                        Comments ({blog.comments.length})
-                      </li>
-                    </ul>
+      {/* Grid */}
+      <div className="mt-[40px] grid grid-cols-1 gap-x-[20px] gap-y-[50px] md:grid-cols-2 lg:grid-cols-3">
+        {blogs.map((blog) => (
+          <AnimatedItem
+            key={blog._id}
+            el="div"
+            cls={`${styles["__blog-card"]} w-full`}
+          >
+            <Link href={`/blog/${blog._id}`} className="group block w-full">
+              {/* Image */}
+              <div className="h-[300px] w-full overflow-hidden bg-[var(--body-color)]">
+                <img
+                  src={convertToPic(blog.photoId)}
+                  alt={blog.title}
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+              </div>
 
-                    <h6 className="text-[20px] mt-[5px] transition-all duration-500 text-center font-[600] font-primary block text-[var(--color-white)] hover:text-[var(--color-primary)] ">
-                      {" "}
-                      {blog.title}
-                    </h6>
-                  </div>
-                </>
-              </Link>
-            </AnimatedItem>
-          )
-        })}
+              {/* Info box overlapping the image */}
+              <div className="relative z-10 mx-auto -mt-[76px] w-[90%] bg-[var(--bg-color)] px-[30px] pb-[30px] pt-[45px]">
+                <div className="absolute left-1/2 top-[-15px] w-max min-w-[200px] max-w-full -translate-x-1/2 whitespace-nowrap bg-[var(--color-primary)] px-[17px] py-[13px] text-center text-[16px] font-[500] text-[var(--color-white)]">
+                  {DateFormatter(blog.createdAt)}
+                </div>
+
+                <ul className="mb-[10px] flex justify-between gap-[20px]">
+                  <li className="flex items-center gap-[10px] font-primary text-[.9rem] text-[var(--color-white)]">
+                    <FaCircleUser className="text-[var(--color-primary)]" />
+                    By admin
+                  </li>
+                  <li className="flex items-center gap-[10px] font-primary text-[.9rem] text-[var(--color-white)]">
+                    <FaComments className="text-[var(--color-primary)]" />
+                    Comments ({blog.comments?.length ?? 0})
+                  </li>
+                </ul>
+
+                <h6
+                  className={`${styles["__blog-title"]} min-h-[56px] text-center font-primary text-[20px] font-[600] leading-[28px] text-[var(--color-white)] transition-all duration-500 group-hover:text-[var(--color-primary)]`}
+                >
+                  {blog.title}
+                </h6>
+              </div>
+            </Link>
+          </AnimatedItem>
+        ))}
       </div>
     </div>
   );

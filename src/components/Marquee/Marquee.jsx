@@ -1,29 +1,42 @@
-import React from 'react';
-import styles from './style.module.scss'; // Create a styles module for Marquee
+"use client";
 
-const Marquee  = ()  => {
-  const items = [
-    "* PHP",
-    "* Python",
-    "* Design",
-    "* World",
-    "* Development",
-    "* JavaScript",
-    "* React",
-    "* Nodejs"
-  ];
+import React from "react";
+import styles from "./style.module.scss";
 
+const items = [
+  "PHP",
+  "Python",
+  "UI/UX Design",
+  "Web Development",
+  "JavaScript",
+  "React.js",
+  "Next.js",
+  "Node.js",
+  "AI Solutions",
+];
+
+const Marquee = () => {
   return (
-    <div className={styles.marqueeTg}>
-        <marquee width="100%" direction="left">
-        <ul>
-        {items.concat(items).map((item, index) => (
-          <li  className='font-primary' key={index}>{item}</li>
-        ))}
-      </ul>
-        </marquee>
-      
-    </div>
+    <section className={styles.marqueeSection} aria-label="Technologies and services">
+      <div className={styles.marquee}>
+        <div className={styles.track}>
+          {[0, 1].map((group) => (
+            <div
+              className={styles.group}
+              key={group}
+              aria-hidden={group === 1}
+            >
+              {items.map((item, index) => (
+                <div className={styles.item} key={`${group}-${index}`}>
+                  <span className={styles.itemText}>{item}</span>
+                  <span className={styles.separator}>✳</span>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 };
 

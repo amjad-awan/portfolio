@@ -13,7 +13,7 @@ const CvButton = () => {
     <button
       type="button"
       onClick={handleDownload}
-      className="Button px-[40px] py-[20px] flex items-center gap-2 transition-all duration-300"
+      className="Button rounded-[5px] px-[40px] py-[20px] flex items-center gap-2 transition-all duration-300"
     >
       <span className="ButtonText">Download CV</span>
       <CgSoftwareDownload className="cvButtonIcon" />

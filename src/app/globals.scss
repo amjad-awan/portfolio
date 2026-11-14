@@ -118,3 +118,123 @@ body {
 .Button:hover .ButtonText {
   transform: translateX(-5px);
 }
+
+/* =================================
+   PREMIUM ANIMATED BACKGROUND
+================================= */
+
+.animated-background {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  background: var(--body-bg);
+}
+
+.background-grid {
+  position: absolute;
+  inset: 0;
+
+  background-image:
+    linear-gradient(
+      rgba(85, 230, 165, 0.035) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(85, 230, 165, 0.035) 1px,
+      transparent 1px
+    );
+
+  background-size: 75px 75px;
+
+  mask-image: linear-gradient(
+    to bottom,
+    black,
+    transparent 95%
+  );
+}
+
+.background-glow {
+  position: absolute;
+  width: 550px;
+  height: 550px;
+  top: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+
+  background: radial-gradient(
+    circle,
+    rgba(85, 230, 165, 0.055),
+    transparent 70%
+  );
+
+  filter: blur(50px);
+}
+
+.moving-line {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Horizontal light beam */
+
+.horizontal-line {
+  left: 0;
+  width: 25vw;
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(85, 230, 165, 0.1),
+    var(--color-primary),
+    rgba(85, 230, 165, 0.1),
+    transparent
+  );
+
+  box-shadow: 0 0 12px rgba(85, 230, 165, 0.35);
+}
+
+/* Vertical light beam */
+
+.vertical-line {
+  top: 0;
+  width: 1px;
+  height: 25vh;
+
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(85, 230, 165, 0.1),
+    var(--color-primary),
+    rgba(85, 230, 165, 0.1),
+    transparent
+  );
+
+  box-shadow: 0 0 12px rgba(85, 230, 165, 0.3);
+}
+
+@media (max-width: 767px) {
+  .background-grid {
+    background-size: 45px 45px;
+  }
+
+  .horizontal-line {
+    width: 45vw;
+  }
+
+  .vertical-line {
+    height: 20vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moving-line {
+    display: none;
+  }
+}

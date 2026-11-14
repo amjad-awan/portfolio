@@ -22,16 +22,16 @@ const Layout = ({ children }) => {
       <NewsLetter />
       <Footer />
       <AuthModal  />
-      <div
+      {/* <div
         onClick={() => setShowModal((prev) => !prev)}
-        className=" cursor-pointer bg-[var(--body-bg)] text-[var(--color-primary)] flex justify-center items-center rounded-full h-[40px] z-[9] w-[40px] fixed top-[20px] right-[100px] md:right-[10px] "
+        className=" z-50 cursor-pointer bg-[var(--body-bg)] text-[var(--color-primary)] flex justify-center items-center rounded-full h-[40px] z-[9] w-[40px] fixed top-[20px] right-[100px] md:right-[10px] "
       >
         {user ? (
           user.displayName?.charAt(0)
         ) : (
           <FaCircleUser className="leading-[50px] text-[40px] text-[var(--color-primary)] " />
         )}
-      </div>
+      </div> */}
     </div>
   );
 };

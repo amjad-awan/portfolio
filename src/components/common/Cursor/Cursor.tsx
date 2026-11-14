@@ -1,32 +1,83 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+
+import React, { useEffect } from "react";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useReducedMotion,
+} from "framer-motion";
 import styles from "./style.module.scss";
 
 const CustomCursor: React.FC = () => {
-  const cursorRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+
+  const mouseX = useMotionValue(-100);
+  const mouseY = useMotionValue(-100);
+
+  const mainX = useSpring(mouseX, {
+    stiffness: 300,
+    damping: 30,
+  });
+
+  const mainY = useSpring(mouseY, {
+    stiffness: 300,
+    damping: 30,
+  });
+
+  const trail1X = useSpring(mouseX, { stiffness: 150, damping: 25 });
+  const trail1Y = useSpring(mouseY, { stiffness: 150, damping: 25 });
+
+  const trail2X = useSpring(mouseX, { stiffness: 80, damping: 22 });
+  const trail2Y = useSpring(mouseY, { stiffness: 80, damping: 22 });
+
+  const trail3X = useSpring(mouseX, { stiffness: 45, damping: 20 });
+  const trail3Y = useSpring(mouseY, { stiffness: 45, damping: 20 });
 
   useEffect(() => {
-    const moveCursor = (e: MouseEvent) => {
-      if (cursorRef.current) {
-        cursorRef.current.style.left = `${e.clientX+40}px`;
-        cursorRef.current.style.top = `${e.clientY+30}px`;
- // Adjust the duration as needed
-      }
+    if (reduceMotion) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      mouseX.set(e.clientX);
+      mouseY.set(e.clientY);
     };
 
-    document.addEventListener('mousemove', moveCursor);
+    window.addEventListener("mousemove", handleMouseMove, {
+      passive: true,
+    });
 
     return () => {
-      document.removeEventListener('mousemove', moveCursor);
-    
+      window.removeEventListener("mousemove", handleMouseMove);
     };
-  }, []);
+  }, [mouseX, mouseY, reduceMotion]);
+
+  if (reduceMotion) return null;
 
   return (
-    <div
-      ref={cursorRef}
-      className={`${styles["custom-cursor"]}`}
-    />
+    <div className={styles.cursorContainer} aria-hidden="true">
+      <motion.div
+        className={`${styles.trail} ${styles.trailThree}`}
+        style={{ x: trail3X, y: trail3Y }}
+      />
+
+      <motion.div
+        className={`${styles.trail} ${styles.trailTwo}`}
+        style={{ x: trail2X, y: trail2Y }}
+      />
+
+      <motion.div
+        className={`${styles.trail} ${styles.trailOne}`}
+        style={{ x: trail1X, y: trail1Y }}
+      />
+
+      <motion.div
+        className={styles.mainCursor}
+        style={{ x: mainX, y: mainY }}
+      >
+        <span className={styles.cursorDot} />
+        <span className={styles.cursorRipple} />
+      </motion.div>
+    </div>
   );
 };
 

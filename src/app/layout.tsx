@@ -8,6 +8,8 @@ import Layout from "../components/common/Layout/Layout";
 import { ToastContainer } from "react-toastify";
 import AuthProvider from "@/context/authContext";
 import FloatingChatButton from "@/components/WhatsappButton/WhatsappButton";
+import AnimatedBackground from "@/components/common/AnimatedBackground/AnimatedBackground";
+import HeroConstellation from "@/components/common/Heroconstellation/Heroconstellation";
 // ... (all other imports remain same) ...
 
 const inter = Inter({ subsets: ["latin"] });
@@ -15,7 +17,6 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "Full-stack developer",
   description: "Portfolio of a full-stack developer",
-  // Icons removed from here to use fallback
 };
 
 export default function RootLayout({
@@ -32,10 +33,13 @@ export default function RootLayout({
       </head>
       {/* --- FALLBACK FIX ENDS HERE --- */}
       <body className={inter.className}>
+        <AnimatedBackground />
+        <HeroConstellation />
+
         <AuthProvider>
           <Layout>{children}</Layout>
         </AuthProvider>
-          <FloatingChatButton/>
+        <FloatingChatButton />
         <ToastContainer
           position="top-center"
           autoClose={5000}

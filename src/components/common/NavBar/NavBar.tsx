@@ -1,154 +1,285 @@
+
 "use client";
-import Link from "next/link";
+
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { HiOutlineBars3CenterLeft } from "react-icons/hi2";
+import { RxCross2 } from "react-icons/rx";
+import { FaCircleUser } from "react-icons/fa6";
 
 import logo from "../../../../public/assets/images/logo2.svg";
-import Image from "next/image";
-import { RxCross2 } from "react-icons/rx";
 import FormWrapper from "../FormWrapper/FormWrapper";
-import { usePathname } from "next/navigation";
+import styles from "./style.module.scss";
+import { useAuth } from "@/context/authContext";
 
 const NavBar = () => {
-  const pathName = usePathname();
-  const [isOpen, setIsOpen] = useState(false); // false = closed
+  const pathname = usePathname();
+  const [isOpen, setIsOpen] = useState(false);
 
-  const openDrawer = () => setIsOpen(true);
-  const closeDrawer = () => setIsOpen(false);
-  const toggleDrawer = () => setIsOpen((prev) => !prev);
+  const { user, setShowModal } = useAuth();
 
-  const isHome = pathName === "/";
+  const isHome = pathname === "/";
+
   const navItems = [
-    { label: "home", href: "/" },
-    { label: "about", href: isHome ? "/#about" : "/about" },
-    { label: "services", href: isHome ? "/#services" : "/services" },
-    { label: "projects", href: isHome ? "/#projects" : "/projects" },
-    { label: "contact", href: isHome ? "/#contact" : "/contact" },
-    { label: "blogs", href: isHome ? "/#blogs" : "/blogs" },
+    { label: "Home", href: "/" },
+    { label: "About", href: isHome ? "/#about" : "/about" },
+    { label: "Services", href: isHome ? "/#services" : "/services" },
+    { label: "Projects", href: isHome ? "/#projects" : "/projects" },
+    { label: "Blogs", href: isHome ? "/#blogs" : "/blogs" },
+    { label: "Contact", href: isHome ? "/#contact" : "/contact" },
   ];
 
-  // close drawer when route changes
+  const closeDrawer = () => setIsOpen(false);
+
   useEffect(() => {
     setIsOpen(false);
-  }, [pathName]);
+  }, [pathname]);
 
-  // lock body scroll while open + close on Escape
   useEffect(() => {
-    const onKey = (e:any) => e.key === "Escape" && setIsOpen(false);
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      window.addEventListener("keydown", onKey);
-    }
+    if (!isOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeDrawer();
+      }
+    };
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
     return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen]);
 
   return (
     <>
-      {/* ---------- TOP BAR ---------- */}
-      <div className="navbar fixed z-[7] top-0 right-0 left-0 max-w-[1200px] w-[100%] mx-auto h-[80px] bg-[var(--black3)] flex justify-between items-center">
-        <div className="logo w-[180px] h-[110px]">
-          <Image
-            src={logo}
-            alt="logo"
-            className="object-contain w-[100%] h-[100%]"
-          />
-        </div>
+      {/* HEADER */}
+      <header className={styles.header}>
+        <div className={styles.navbar}>
+          {/* LOGO */}
+          <Link
+            href="/"
+            className={styles.logo}
+            aria-label="Amjad Mehmood - Home"
+          >
+            <Image
+              src={logo}
+              alt="Amjad Mehmood"
+              priority
+              width={160}
+              height={65}
+              className={styles.logoImage}
+            />
+          </Link>
 
-        <ul className="list-none hidden md:flex gap-[30px]">
-          {navItems.map((item) => (
-            <li
-              key={item.label}
-              className="uppercase font-primary font-[600] text-[14px] text-[var(--color-white)] li-wave"
-            >
-              <Link href={item.href} className="px-[10px] flex">
-                {item.label.split("").map((ch, i) => (
-                  <div key={i}>{ch}</div>
-                ))}
-              </Link>
-            </li>
-          ))}
-        </ul>
+          {/* DESKTOP NAVIGATION */}
+        
+<nav className={styles.desktopNav} aria-label="Main navigation">
+  {navItems.map((item) => {
+    const isActive =
+      item.href === "/"
+        ? pathname === "/"
+        : pathname === item.href ||
+          (item.href.startsWith("/#") && isHome);
 
-        <button
-          type="button"
-          aria-label="Open menu"
-          aria-expanded={isOpen}
-          onClick={toggleDrawer}
-          className="bg-[var(--color-primary)] cursor-pointer text-[var(--bg-color)] w-[80px] flex font-primary text-[40px] justify-center items-center h-[80px]"
-        >
-          <HiOutlineBars3CenterLeft />
-        </button>
-      </div>
-
-      {/* ---------- DRAWER ---------- */}
-      <div
-        aria-hidden={!isOpen}
-        onClick={closeDrawer}
-        className={`fixed inset-0 z-[99] overflow-hidden transition-[visibility] duration-500 ${
-          isOpen ? "visible" : "invisible"
+    return (
+      <Link
+        key={item.label}
+        href={item.href}
+        className={`${styles.navLink} ${
+          isActive ? styles.activeLink : ""
         }`}
+        aria-current={isActive ? "page" : undefined}
       >
-        {/* overlay */}
-        <div
-          className={`absolute inset-0 bg-black transition-opacity duration-500 ease-in-out ${
-            isOpen ? "opacity-50" : "opacity-0"
-          }`}
-        />
+        <span className={styles.letterWave}>
+          {item.label.split("").map((char, index) => (
+            <span
+              key={index}
+              className={styles.letterWrapper}
+              style={{ "--i": index } as React.CSSProperties}
+            >
+              <span className={styles.letterOriginal}>
+                {char === " " ? "\u00A0" : char}
+              </span>
 
-        {/* panel */}
-        <aside
-          onClick={(e) => e.stopPropagation()}
-          className={`absolute inset-y-0 right-0 w-[90%] md:w-[400px] bg-[var(--bg-color)] shadow-lg overflow-y-auto transition-transform duration-500 ease-in-out ${
-            isOpen ? "translate-x-0" : "translate-x-full"
-          }`}
-        >
-          <div className="bg-[var(--black3)] px-[10px] flex justify-between items-center h-[80px]">
-            <p className="uppercase font-primary text-[20px] font-[600] text-[var(--color-white)]">
-              amjad
-            </p>
+              <span className={styles.letterHover}>
+                {char === " " ? "\u00A0" : char}
+              </span>
+            </span>
+          ))}
+        </span>
+      </Link>
+    );
+  })}
+</nav>
+
+
+          {/* RIGHT ACTIONS */}
+          <div className={styles.navActions}>
+            {/* AUTH BUTTON */}
             <button
               type="button"
-              aria-label="Close menu"
+              onClick={() => setShowModal(true)}
+              className={styles.authButton}
+              aria-label={user ? "Open account" : "Login or register"}
+              title={user ? "My Account" : "Login / Register"}
+            >
+              {user?.displayName ? (
+                <span className={styles.userInitial}>
+                  {user.displayName.charAt(0).toUpperCase()}
+                </span>
+              ) : (
+                <FaCircleUser />
+              )}
+            </button>
+
+            {/* MENU BUTTON */}
+            <button
+              type="button"
+              className={`${styles.menuButton} ${
+                isOpen ? styles.menuButtonActive : ""
+              }`}
+              onClick={() => setIsOpen((previous) => !previous)}
+              aria-label={
+                isOpen ? "Close navigation menu" : "Open navigation menu"
+              }
+              aria-expanded={isOpen}
+              aria-controls="navigation-drawer"
+            >
+              <span className={styles.menuButtonIcon}>
+                {isOpen ? <RxCross2 /> : <HiOutlineBars3CenterLeft />}
+              </span>
+
+              <span className={styles.menuButtonText}>
+                {isOpen ? "Close" : "Talk"}
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* DRAWER */}
+      <div
+        className={`${styles.drawerWrapper} ${
+          isOpen ? styles.drawerVisible : ""
+        }`}
+        aria-hidden={!isOpen}
+      >
+        {/* OVERLAY */}
+        <button
+          type="button"
+          className={styles.overlay}
+          onClick={closeDrawer}
+          tabIndex={isOpen ? 0 : -1}
+          aria-label="Close navigation menu"
+        />
+
+        {/* DRAWER PANEL */}
+        <aside
+          id="navigation-drawer"
+          className={`${styles.drawer} ${
+            isOpen ? styles.drawerOpen : ""
+          }`}
+          aria-label="Navigation menu"
+          inert={!isOpen}
+        >
+          {/* DRAWER HEADER */}
+          <div className={styles.drawerHeader}>
+            <div>
+              <span className={styles.drawerEyebrow}>
+                PORTFOLIO / {new Date().getFullYear()}
+              </span>
+
+              <p className={styles.drawerBrand}>
+                AMJAD<span>.</span>
+              </p>
+            </div>
+
+            <button
+              type="button"
               onClick={closeDrawer}
-              className="cursor-pointer flex justify-center items-center bg-[var(--color-primary)] w-[30px] h-[30px] rounded-full"
+              className={styles.closeButton}
+              aria-label="Close menu"
             >
               <RxCross2 />
             </button>
           </div>
 
-          {/* mobile links */}
-          <ul className="list-none px-[30px] py-[20px] md:hidden flex flex-col">
-            {navItems.map((item) => (
-              <li
-                key={item.label}
-                className="uppercase border-b-[1px] py-[15px] border-[#f5f4f41a] font-primary font-[600] text-[14px] text-[var(--color-white)] li-wave"
-              >
-                <Link href={item.href} className="flex" onClick={closeDrawer}>
-                  {item.label.split("").map((ch, i) => (
-                    <div key={i}>{ch}</div>
-                  ))}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {/* DRAWER CONTENT */}
+          <div className={styles.drawerBody}>
+            <div className={styles.drawerIntro}>
+              <span className={styles.sectionLabel}>EXPLORE</span>
+              <p>Ideas into digital experiences.</p>
+            </div>
 
-          {/* desktop-only info + form */}
-          <div className="p-5 hidden md:block pb-[100px] px-[30px]">
-            <h2 className="text-xl font-bold mt-[40px] text-[var(--color-white)] mb-4">
-              ABOUT US
-            </h2>
-            <p className="mb-4 font-primary text-[var(--body-color)] leading-[1.7] text-[16px] font-[400]">
-              Ready to take your project to the next level? Let's collaborate
-              and build something amazing together! Reach out and let's get
-              started on turning your vision into reality.
-            </p>
-            <h4 className="text-lg font-primary text-[var(--color-white)] text-[20px] uppercase mt-[50px] mb-[20px]">
-              GET IN TOUCH
-            </h4>
-            <FormWrapper />
+            {/* MOBILE NAVIGATION ONLY */}
+            <nav
+              className={styles.drawerNav}
+              aria-label="Drawer navigation"
+            >
+              {navItems.map((item, index) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={closeDrawer}
+                  className={styles.drawerLink}
+                >
+                  <span className={styles.linkNumber}>
+                    0{index + 1}
+                  </span>
+
+                  <span>{item.label}</span>
+
+                  <span className={styles.linkArrow}>↗</span>
+                </Link>
+              ))}
+            </nav>
+
+            {/* CONTACT CTA */}
+            <div className={styles.drawerContact}>
+              <span className={styles.sectionLabel}>
+                HAVE A PROJECT?
+              </span>
+
+              <h3>
+                Let's build something
+                <span> meaningful.</span>
+              </h3>
+
+              <p>
+                Have an idea or need a development partner? Let's discuss
+                your next project.
+              </p>
+
+              {/* <Link
+                href={isHome ? "/#contact" : "/contact"}
+                className={styles.contactLink}
+                onClick={closeDrawer}
+              >
+                Let's Talk <span>↗</span>
+              </Link> */}
+            </div>
+
+            {/* DESKTOP CONTACT FORM */}
+            <div className={styles.desktopForm}>
+              <span className={styles.sectionLabel}>
+                SEND A MESSAGE
+              </span>
+
+              <FormWrapper />
+            </div>
+          </div>
+
+          {/* DRAWER FOOTER */}
+          <div className={styles.drawerFooter}>
+            <span>FULL-STACK DEVELOPER</span>
+            <span>© {new Date().getFullYear()} AMJAD</span>
           </div>
         </aside>
       </div>

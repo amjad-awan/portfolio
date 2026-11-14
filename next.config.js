@@ -8,6 +8,16 @@ const nextConfig = {
     }
     return config;
   },
+    images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "portfolio-backend-rouge-ten.vercel.app",
+        pathname: "/api/v1/photo/**",
+      },
+    ],
+    formats: ["image/avif", "image/webp"],
+  },
 };
 
 module.exports = nextConfig;

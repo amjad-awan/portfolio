@@ -1,65 +1,132 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import styles from "./style.module.scss";
 import CvButton from "../CvButton/CvButton";
-import { FaPlay } from "react-icons/fa";
 import img from "../../../public/assets/images/hero-banner.png";
+
+const words = [
+  "Web Apps.",
+  "SaaS Products.",
+  "AI Solutions.",
+];
+
 const Hero = () => {
-  const [index, setIndex] = useState<number>(0);
-  const text = ["Coder", "Developer", "Designer"];
+  const [index, setIndex] = useState(0);
+
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      setIndex((prev) => (prev >= text.length - 1 ? 0 : prev + 1));
+    const interval = setInterval(() => {
+      setIndex((prev) => (prev + 1) % words.length);
     }, 3000);
 
-    return () => clearTimeout(timeout);
-  }, [index]);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
-    <div
-      className={` ${styles["banner"]}  gap-[80px] md:gap-[20px] px-[20px] lg:px-[75px] pt-[160px] grid w-[100%] grid:sm-col-1 grid-cols-3`}
-    >
-      <div className="col-span-3  md:col-span-2">
-        <h1 className="uppercase text-[var(--color-white)] font-[700] text-[60px] leading-[1.2] font-primary">
-          <b>
-            HI, I'M Amjad! <br /> CREATIVE{" "}
-          </b>
-          <span key={index} className={styles.blink}>
-            {" "}
-            {text[index]}
-          </span>
-        </h1>
+    <section className={styles.hero}>
+      <div className={styles.container}>
 
-        <p className="mb-[40px]  md:mb-[65px] mt-[25px] font-primary text-[var(--body-color)] leading-[1.7] text-[16px] font-[400]">
-          As a skilled full-stack web developer, I seamlessly integrate
-          innovative design with cutting-edge technology. My expertise lies in
-          crafting robust, scalable applications that deliver exceptional and
-          intuitive user experiences.
-        </p>
+        {/* LEFT CONTENT */}
+        <div className={styles.content}>
 
-        <div className=" flex-col flex md:flex-row  mg:items-center md:max-w-fit gap-[30px] ">
-          <CvButton />
+          <div className={styles.availability}>
+            <span className={styles.statusDot}></span>
+            Available for new opportunities
+          </div>
 
-         <div className=" cursor-pointer flex md:justify-center items-center  gap-[20px] ">
-            <div className=" cursor-pointer flex justify-center items-center bg-[var(--color-primary)] w-[40px] h-[40px] rounded-full ">
-              <FaPlay />
+          <p className={styles.intro}>
+            HELLO, I'M <span>AMJAD MEHMOOD</span>
+          </p>
+
+        <h1 className={styles.heading}>
+  I BUILD
+  <br />
+  <span className={styles.rotatingText} key={index}>
+    {words[index]}
+  </span>
+</h1>
+
+          <p className={styles.description}>
+            Full-Stack JavaScript Developer specializing in React,
+            Next.js and Node.js. I help businesses turn complex
+            ideas into scalable, high-performance digital products
+            with exceptional user experiences.
+          </p>
+
+          <div className={styles.actions}>
+            <CvButton />
+
+            <a href="#contact" className={styles.contactBtn}>
+              Let's Talk
+              <span>↗</span>
+            </a>
+          </div>
+
+          {/* SOCIAL PROOF */}
+          <div className={styles.stats}>
+
+            <div className={styles.stat}>
+              <h3>3.5<span>+</span></h3>
+              <p>Years Experience</p>
             </div>
 
-            <p className="text-[var(--color-white)] font-[400] text-[1rem]">
-              Watch The Video
-            </p>
+            <div className={styles.stat}>
+              <h3>29<span>+</span></h3>
+              <p>Projects Delivered</p>
+            </div>
+
+            <div className={styles.stat}>
+              <h3>838<span>+</span></h3>
+              <p>Upwork Hours</p>
+            </div>
+
           </div>
         </div>
-      </div>
 
-      <div className="flex justify-center items-center col-span-3 md:col-span-1 ">
-        <div className={`${styles["dev-img"]}`}>
-        <img src={img.src} alt="Amjad"  />
+        {/* RIGHT VISUAL */}
+        <div className={styles.visual}>
+
+          <div className={styles.imageGlow}></div>
+
+          <div className={styles.imageFrame}>
+            <Image
+              src={img}
+              alt="Amjad Mehmood - Full Stack Developer"
+              priority
+              className={styles.profileImage}
+            />
+          </div>
+
+          {/* FLOATING TECH CARD */}
+          <div className={styles.floatingCard}>
+            <div className={styles.cardIcon}>
+              {"</>"}
+            </div>
+
+            <div>
+              <strong>Full-Stack Developer</strong>
+              <span>Building digital experiences</span>
+            </div>
+          </div>
+
+          <div className={styles.circleDecoration}></div>
 
         </div>
+
       </div>
-    </div>
+
+      {/* BOTTOM LABEL */}
+      <div className={styles.bottomLabel}>
+        <span>REACT.JS</span>
+        <span>NEXT.JS</span>
+        <span>NODE.JS</span>
+        <span>TYPESCRIPT</span>
+        <span>AI INTEGRATION</span>
+      </div>
+
+    </section>
   );
 };
 
